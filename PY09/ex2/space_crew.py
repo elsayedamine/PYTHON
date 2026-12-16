@@ -3,6 +3,7 @@ from enum import Enum
 from datetime import datetime
 from typing import List
 
+
 class Rank(Enum):
     cadet = "cadet"
     officer = "officer"
@@ -10,14 +11,16 @@ class Rank(Enum):
     captain = "captain"
     commander = "commander"
 
+
 class CrewMember(BaseModel):
-    member_id : str = Field(min_length=3, max_length=10)
+    member_id: str = Field(min_length=3, max_length=10)
     name: str = Field(min_length=2, max_length=50)
     rank: Rank
     age: int = Field(ge=18, le=80)
     specialization: str = Field(min_length=3, max_length=30)
     years_experience: int = Field(ge=0, le=50)
     is_active: bool = True
+
 
 class SpaceMission(BaseModel):
     mission_id: str = Field(min_length=5, max_length=15)
@@ -39,14 +42,16 @@ class SpaceMission(BaseModel):
                 if m.years_experience >= 5:
                     i = i + 1
             if i < len(self.crew) / 2:
-                raise ValueError("Long missions require 50% experienced crew (5+ years)")
-        if not any(m.rank in (Rank.commander, Rank.captain) for m in self.crew):
-            raise ValueError("Mission requires at least one Commander or Captain")
+                raise ValueError("Long missions require 50% \
+                                 experienced crew (5+ years)")
+        if not any(m.rank in (Rank.commander, Rank.captain)
+                   for m in self.crew):
+            raise ValueError("Mission requires at least one \
+                             Commander or Captain")
         for member in self.crew:
             if not member.is_active:
                 raise ValueError(f"{member.name} is not active")
         return self
-
 
 
 def main():
@@ -98,7 +103,8 @@ def main():
     print("Crew members:")
 
     for member in mission.crew:
-        print(f"- {member.name} ({member.rank.value}) - {member.specialization}")
+        print(f"- {member.name} ({member.rank.value}) - \
+              {member.specialization}")
 
     print("=========================================")
     print("Expected validation error:")
@@ -125,6 +131,7 @@ def main():
     except ValidationError as e:
         for error in e.errors():
             print(error["msg"].removeprefix("Value error, "))
+
 
 if __name__ == "__main__":
     main()

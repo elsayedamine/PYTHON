@@ -2,22 +2,25 @@ from pydantic import BaseModel, Field, ValidationError, model_validator
 from enum import Enum
 from datetime import datetime
 
+
 class ContactType(Enum):
     radio = "radio"
     visual = "visual"
     physical = "physical"
     telepathic = "telepathic"
 
+
 class AlienContact(BaseModel):
-    contact_id:str = Field(min_length=5, max_length=15)
-    timestamp:datetime
-    location:str = Field(min_length=3, max_length=100)
-    contact_type: ContactType
-    signal_strength:float = Field(ge=0.0, le=10.0)
-    duration_minutes:int = Field(le=24*60, gt=0)
-    witness_count:int = Field(ge=1, le=100)
-    message_received:str | None = Field(default=None, max_length=500)
-    is_verified:bool = False
+    contact_id: str = Field(min_length=5, max_length=15)
+    timestamp: datetime
+    location: str = Field(min_length=3, max_length=100)
+    contact_type:  ContactType
+    signal_strength: float = Field(ge=0.0, le=10.0)
+    duration_minutes: int = Field(le=24*60, gt=0)
+    witness_count: int = Field(ge=1, le=100)
+    message_received: str | None = Field(default=None, max_length=500)
+    is_verified: bool = False
+
     @model_validator(mode="after")
     def validate_contact(self):
         if not self.contact_id.startswith("AC"):
@@ -27,10 +30,12 @@ class AlienContact(BaseModel):
                 raise ValueError("Physical contacts must be verified")
         if self.contact_type == ContactType.telepathic:
             if self.witness_count < 3:
-                raise ValueError("Telepathic contact requires at least 3 witnesses")
+                raise ValueError("Telepathic contact requires at \
+                                 least 3 witnesses")
         if self.signal_strength > 7.0 and not self.message_received:
             raise ValueError("Strong signals must include a received message")
         return self
+
 
 def main():
     print("Alien Contact Log Validation")
@@ -72,6 +77,7 @@ def main():
     except ValidationError as e:
         for error in e.errors():
             print(error["msg"].removeprefix("Value error, "))
+
 
 if __name__ == "__main__":
     main()
